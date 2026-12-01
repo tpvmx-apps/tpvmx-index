@@ -578,11 +578,8 @@ function App() {
     setTours(catalog.rows);
     if (Array.isArray(canvaData)) setPlantillasCanva(canvaData);
 
-    if (availabilityResult.error) {
-      console.warn("No se pudo cargar la disponibilidad privada.", availabilityResult.error);
-      setDisponibilidad([]);
-    } else {
-      const availabilityData = (availabilityResult.data || []).map((row) => ({
+    {
+      const availabilityData = availabilityResult.data.map((row) => ({
         FECHA: formatAvailabilityDateForUi(String(row.fecha || "")),
         TOURS: String(row.tour || ""),
         ESTATUS: String(row.estatus || ""),
