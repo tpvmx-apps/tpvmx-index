@@ -26,7 +26,7 @@ const CANVA_URL =
   "https://opensheet.elk.sh/1hNq4eF9r1-7ze5Jdhls4sZ3pS24Z52FafcOpNIrShhw/CANVA_MESES";
 
 const GALLERY_API_URL =
-  "https://tuproximoviaje.mx/api/gallery";
+  "https://www.tuproximoviaje.mx/api/gallery";
 
 const GALLERY_BACKUP_URL =
   "https://opensheet.elk.sh/1hNq4eF9r1-7ze5Jdhls4sZ3pS24Z52FafcOpNIrShhw/GALERIA_WEB_BACKUP";
@@ -1048,7 +1048,7 @@ function App() {
               const claveNormalizada = normalizarClave(clave);
               const claveOperativaNormalizada = normalizarClave(claveOperativa);
               const galleryImages =
-                galeriasPorClave.get(claveNormalizada) || [];
+                galeriasPorClave.get(claveNormalizada) || galeriasPorClave.get(claveOperativaNormalizada) || [];
               const proximaDisponibilidad =
                 disponibilidadPorClave.get(claveOperativaNormalizada)?.[0] || null;
               const disponibilidadVista = proximaDisponibilidad
