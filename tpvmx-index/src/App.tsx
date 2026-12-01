@@ -20,7 +20,7 @@ type GalleryItem = {
   images: string[];
 };
 
-const AGENCY_CATALOG_URL = "https://tuproximoviaje.mx/api/agency-catalog";
+const AGENCY_CATALOG_URL = "https://www.tuproximoviaje.mx/api/agency-catalog";
 
 const CANVA_URL =
   "https://opensheet.elk.sh/1hNq4eF9r1-7ze5Jdhls4sZ3pS24Z52FafcOpNIrShhw/CANVA_MESES";
