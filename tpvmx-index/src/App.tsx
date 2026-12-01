@@ -20,8 +20,7 @@ type GalleryItem = {
   images: string[];
 };
 
-const SHEET_URL =
-  "https://opensheet.elk.sh/1hNq4eF9r1-7ze5Jdhls4sZ3pS24Z52FafcOpNIrShhw/CONTROL";
+const AGENCY_CATALOG_URL = "https://tuproximoviaje.mx/api/agency-catalog";
 
 const CANVA_URL =
   "https://opensheet.elk.sh/1hNq4eF9r1-7ze5Jdhls4sZ3pS24Z52FafcOpNIrShhw/CANVA_MESES";
@@ -563,23 +562,21 @@ function App() {
     setLoading(true);
     setError("");
 
-    const [toursRes, canvaRes, availabilityResult] = await Promise.all([
-      fetch(SHEET_URL),
-      fetch(CANVA_URL),
+    const [toursRes, canvaData, availabilityResult] = await Promise.all([
+      fetch(AGENCY_CATALOG_URL, {headers:{Authorization:`Bearer ${session.access_token}`},cache:"no-store",signal:AbortSignal.timeout(25000)}),
+      fetch(CANVA_URL, {signal:AbortSignal.timeout(5000)}).then(r=>{if(!r.ok) throw new Error("Canva unavailable"); return r.json();}).catch(()=>null),
       supabase
         .from("index_availability")
         .select("fecha,tour,estatus,lugares_disponibles,clave,quorum_alcanzado")
         .order("fecha", { ascending: true }),
     ]);
 
-    if (!toursRes.ok) throw new Error("No se pudo leer Google Sheets");
-    if (!canvaRes.ok) throw new Error("No se pudo leer la hoja CANVA_MESES");
-
-    const toursData = await toursRes.json();
-    const canvaData = await canvaRes.json();
-
-    setTours(Array.isArray(toursData) ? toursData : []);
-    setPlantillasCanva(Array.isArray(canvaData) ? canvaData : []);
+    if (!toursRes.ok) throw new Error("Catálogo comercial no disponible");
+    const catalog = await toursRes.json();
+    if (!catalog.ok || !Array.isArray(catalog.rows) || !catalog.rows.length) throw new Error("Catálogo vacío o inválido");
+    if (availabilityResult.error || !availabilityResult.data?.length) throw new Error("Disponibilidad temporalmente no disponible");
+    setTours(catalog.rows);
+    if (Array.isArray(canvaData)) setPlantillasCanva(canvaData);
 
     if (availabilityResult.error) {
       console.warn("No se pudo cargar la disponibilidad privada.", availabilityResult.error);
@@ -598,7 +595,7 @@ function App() {
     }
 
     try {
-      const galleryRes = await fetch(GALLERY_API_URL);
+      const galleryRes = await fetch(GALLERY_API_URL, {signal:AbortSignal.timeout(5000)});
 
       if (galleryRes.ok) {
         const galleryData = await galleryRes.json();
@@ -617,7 +614,7 @@ function App() {
       );
 
       try {
-        const backupRes = await fetch(GALLERY_BACKUP_URL);
+        const backupRes = await fetch(GALLERY_BACKUP_URL, {signal:AbortSignal.timeout(5000)});
         if (!backupRes.ok) throw new Error("Respaldo de galerías no disponible");
 
         const backupData = await backupRes.json();
@@ -647,7 +644,7 @@ function App() {
   } catch (err) {
     console.error(err);
     setError(
-      "No pude cargar los tours o las plantillas desde Google Sheets."
+      "El catálogo o la disponibilidad no se pudieron cargar. Actualiza para volver a intentar."
     );
   } finally {
     setLoading(false);
