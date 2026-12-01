@@ -20,8 +20,7 @@ type GalleryItem = {
   images: string[];
 };
 
-const SHEET_URL =
-  "https://opensheet.elk.sh/1hNq4eF9r1-7ze5Jdhls4sZ3pS24Z52FafcOpNIrShhw/CONTROL";
+const CATALOG_API_URL = "https://tuproximoviaje.mx/api/index-catalog";
 
 const CANVA_URL =
   "https://opensheet.elk.sh/1hNq4eF9r1-7ze5Jdhls4sZ3pS24Z52FafcOpNIrShhw/CANVA_MESES";
@@ -564,22 +563,19 @@ function App() {
     setError("");
 
     const [toursRes, canvaRes, availabilityResult] = await Promise.all([
-      fetch(SHEET_URL),
-      fetch(CANVA_URL),
+      fetch(CATALOG_API_URL, { headers: { Authorization: `Bearer ${session.access_token}` }, cache: "no-store", signal: AbortSignal.timeout(25000) }),
+      fetch(CANVA_URL, { signal: AbortSignal.timeout(5000) }).then(async response => response.ok ? await response.json() : []).catch(() => []),
       supabase
         .from("index_availability")
         .select("fecha,tour,estatus,lugares_disponibles,clave,quorum_alcanzado")
         .order("fecha", { ascending: true }),
     ]);
 
-    if (!toursRes.ok) throw new Error("No se pudo leer Google Sheets");
-    if (!canvaRes.ok) throw new Error("No se pudo leer la hoja CANVA_MESES");
-
-    const toursData = await toursRes.json();
-    const canvaData = await canvaRes.json();
-
-    setTours(Array.isArray(toursData) ? toursData : []);
-    setPlantillasCanva(Array.isArray(canvaData) ? canvaData : []);
+    if (!toursRes.ok) throw new Error("No se pudo consultar el catálogo verificado");
+    const payload = await toursRes.json();
+    if (!Array.isArray(payload.rows) || !payload.rows.length) throw new Error("Catálogo temporalmente no disponible");
+    setTours(payload.rows);
+    setPlantillasCanva(Array.isArray(canvaRes) ? canvaRes : []);
 
     if (availabilityResult.error) {
       console.warn("No se pudo cargar la disponibilidad privada.", availabilityResult.error);
@@ -647,7 +643,7 @@ function App() {
   } catch (err) {
     console.error(err);
     setError(
-      "No pude cargar los tours o las plantillas desde Google Sheets."
+      "El catálogo no está disponible temporalmente. Intenta actualizar la página."
     );
   } finally {
     setLoading(false);
