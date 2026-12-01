@@ -563,7 +563,7 @@ function App() {
     setError("");
 
     const [toursRes, canvaData, availabilityResult] = await Promise.all([
-      fetch(AGENCY_CATALOG_URL, {headers:{Authorization:`Bearer ${session.access_token}`},cache:"no-store",signal:AbortSignal.timeout(25000)}),
+      fetch(AGENCY_CATALOG_URL, {headers:{Authorization:`Bearer ${session.access_token}`},cache:"no-store",signal:AbortSignal.timeout(40000)}),
       fetch(CANVA_URL, {signal:AbortSignal.timeout(5000)}).then(r=>{if(!r.ok) throw new Error("Canva unavailable"); return r.json();}).catch(()=>null),
       supabase
         .from("index_availability")
