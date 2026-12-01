@@ -579,7 +579,7 @@ function App() {
 
     if (availabilityResult.error) {
       console.warn("No se pudo cargar la disponibilidad privada.", availabilityResult.error);
-      setDisponibilidad([]);
+      throw new Error("Disponibilidad temporalmente no disponible");
     } else {
       const availabilityData = (availabilityResult.data || []).map((row) => ({
         FECHA: formatAvailabilityDateForUi(String(row.fecha || "")),
